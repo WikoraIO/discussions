@@ -46,3 +46,4 @@ Name | Description | Values | Default | Required?
 `$wgDiscourseEnableTalkButton` | Whether to replace the 'Talk' button on articles with a link to the related Discourse tag. | `bool` | `true` - enable; `false` - disable | ❌ No
 `$wgDiscourseGroupMap` | A mapping of MediaWiki groups to Discourse groups and permissions. | `integer` | `true` - enable; `false` - disable | ❌ No
 `$wgDiscourseSuppressWelcomeMessage` | Whether to suppress the Discourse welcome message | `integer` | `true` - enable; `false` - disable | ❌ No
+`$wgDiscourseShowGlobalGroups` | Whether to show CentralAuth's Global groups | `bool` | `true` - enable; `false` - disable | ❌ No

@@ -42,6 +42,9 @@
 	"AutoloadNamespaces": {
 		"MediaWiki\\Extension\\Discourse\\": "includes/"
 	},
+	"AutoloadClasses": {
+		"MediaWiki\\Extension\\Discourse\\CentralAuth\\GlobalGroupsHelper": "includes/Profile/GlobalGroupsHelper.php"
+	},
 	"AvailableRights": [
 		"discourse-admin",
 		"discourse-moderator"
@@ -210,6 +213,11 @@
 		"UnixSocket": {
 			"description": "The path to the Unix socket that Discourse is listening on. If Discourse is running on the same host as MediaWiki and using Unix sockets, you can use this option to avoid unnecessary round trips.",
 			"value": null,
+			"public": true
+		},
+		"ShowGlobalGroups": {
+			"description": "Whether to show CentralAuth global groups on user profiles",
+			"value": true,
 			"public": true
 		}
 	},

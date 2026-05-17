@@ -14,9 +14,9 @@ use MediaWiki\SpecialPage\SpecialPage;
 use MediaWiki\User\Options\UserOptionsLookup;
 use MediaWiki\User\User;
 use MediaWiki\User\UserGroupManager;
+use MediaWiki\Extension\Discourse\CentralAuth\GlobalGroupsHelper;
 use Psr\Log\LoggerInterface;
 use Wikimedia\ObjectCache\WANObjectCache;
-
 
 class ProfileRenderer {
 	public const SERVICE_NAME = 'DiscourseProfileRenderer';
@@ -190,11 +190,20 @@ class ProfileRenderer {
 			], $out->msg( 'discourse-profile-name', $profileData['name'] )->text() );
 		}
 		$tags = [];
-		foreach ( $this->userGroupManager->getUserGroups( $user ) as $group ) {
-			$tags[] = Html::element( 'span', [
-				'class' => "discourse-profile-group discourse-profile-group-$group"
-			], $out->msg( "group-$group-member" )->text() );
+		   foreach ( $this->userGroupManager->getUserGroups( $user ) as $group ) {
+			   $tags[] = Html::element( 'span', [
+				   'class' => "discourse-profile-group discourse-profile-group-$group"
+			   ], $out->msg( "group-$group-member" )->text() );
+		   }
+
+		if ( $this->config->isGlobalGroupsShown() ) {
+			foreach ( GlobalGroupsHelper::getGlobalGroups( $user ) as $globalGroup ) {
+				$tags[] = Html::element( 'span', [
+					'class' => "discourse-profile-group discourse-profile-globalgroup discourse-profile-globalgroup-$globalGroup"
+				], $out->msg( "$globalGroup" )->text() );
+			}
 		}
+
 		if ( $user->getBlock() !== null ) {
 			$tags[] = Html::element( 'span', [
 				'class' => 'discourse-profile-group discourse-profile-blocked'

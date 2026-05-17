@@ -22,6 +22,7 @@ class ExtensionConfig {
 	public const GROUP_MAP = 'DiscourseGroupMap';
 	public const SUPPRESS_WELCOME_MESSAGE = 'DiscourseSuppressWelcomeMessage';
 	public const UNIX_SOCKET = 'DiscourseUnixSocket';
+	public const SHOW_GLOBAL_GROUPS = 'DiscourseShowGlobalGroups';
 	public const CONSTRUCTOR_OPTIONS = [
 		self::API_KEY,
 		self::API_USERNAME,
@@ -37,6 +38,7 @@ class ExtensionConfig {
 		self::GROUP_MAP,
 		self::SUPPRESS_WELCOME_MESSAGE,
 		self::UNIX_SOCKET,
+		self::SHOW_GLOBAL_GROUPS,
 	];
 
 	public function __construct(
@@ -107,5 +109,9 @@ class ExtensionConfig {
 
 	public function getUnixSocket(): ?string {
 		return $this->options->get( self::UNIX_SOCKET );
+	}
+
+	public function isGlobalGroupsShown(): bool {
+		return $this->options->get( self::SHOW_GLOBAL_GROUPS );
 	}
 }
