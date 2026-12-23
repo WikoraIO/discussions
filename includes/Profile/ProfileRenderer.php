@@ -33,7 +33,7 @@ class ProfileRenderer {
 	}
 
 	public static function makeCacheKey( WANObjectCache $cache, int|string $userId ): string {
-		return $cache->makeGlobalKey( self::CACHE_KEY_PREFIX, $userId );
+		return $cache->makeKey( self::CACHE_KEY_PREFIX, $userId );
 	}
 
 	private function makeLinkList( array $links, string $class, OutputPage $output ): string {
@@ -58,11 +58,40 @@ class ProfileRenderer {
 		return "$baseUrl/letter_avatar_proxy/v4/letter/{$username[0]}/$defaultAvatarColor/144.png";
 	}
 
+	private function getDefaultProfileData( User $user ): array {
+		return [
+			'avatar' => $this->getDefaultProfileAvatar( $user ),
+			'bio' => '',
+			'name' => '',
+			'posts' => 0,
+			'postsUrl' => null,
+			'website' => '',
+			'badges' => [],
+		];
+	}
+
 	private function getProfileData( User $user ): ?array {
 		$username = $user->getName();
+		$expectedDiscourseUsername = $this->userOptionsLookup->getBoolOption(
+			$user,
+			'discourse-lowercase-username'
+		) ? RequestContext::getMain()->getLanguage()->lcfirst( $username ) : $username;
 		try {
 			$data = $this->api->makeRequest( "/users/by-external/{$user->getId()}.json" );;
-			$discourseUsername = urlencode($data['user']['username']);
+			if (
+				!is_array( $data ) ||
+				!isset( $data['user']['username'] ) ||
+				!is_string( $data['user']['username'] )
+			) {
+				$this->logger->error( 'Invalid profile data received from Discourse', [
+					'username' => $username,
+				] );
+				return null;
+			}
+			if ( strcasecmp( $data['user']['username'], $expectedDiscourseUsername ) !== 0 ) {
+				return $this->getDefaultProfileData( $user );
+			}
+			$discourseUsername = urlencode( $data['user']['username'] );
 			return [
 				'avatar' => str_replace( '{size}', '144', $data['user']['avatar_template'] ),
 				'bio' => $data['user']['bio_cooked'] ?? '',
@@ -75,16 +104,7 @@ class ProfileRenderer {
 		} catch ( ClientException $ex ) {
 			$response = $ex->getResponse();
 			if ( $response->getStatusCode() === 404 ) {
-				// User still hasn't logged into Discourse.
-				return [
-					'avatar' => $this->getDefaultProfileAvatar( $user ),
-					'bio' => '',
-					'name' => '',
-					'posts' => 0,
-					'postsUrl' => null,
-					'website' => '',
-					'badges' => [],
-				];
+				return $this->getDefaultProfileData( $user );
 			}
 			$this->logger->error( 'Client error when retrieving profile data', [
 				'username' => $username,
@@ -205,7 +225,7 @@ class ProfileRenderer {
 			foreach ( GlobalGroupsHelper::getGlobalGroups( $user ) as $globalGroup ) {
 				$tags[] = Html::element( 'span', [
 					'class' => "discourse-profile-group discourse-profile-globalgroup discourse-profile-globalgroup-$globalGroup"
-				], $out->msg( "group-$globalGroup" )->text() );
+				], $out->msg( "group-$globalGroup-member" )->text() );
 			}
 		}
 
