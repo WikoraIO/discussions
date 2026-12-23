@@ -116,6 +116,11 @@ class ProfileRenderer {
 		);
 	}
 
+	public function getAvatarUrl( User $user ): ?string {
+		$profileData = $this->getProfileDataCached( $user );
+		return $profileData['avatar'] ?? null;
+	}
+
 	private function getUnregisteredAvatar( User $user, OutputPage $out ): string {
 		$avatarText = $out->msg( 'Profile-unregistered-avatars' )->inContentLanguage()->plain();
 
@@ -200,7 +205,7 @@ class ProfileRenderer {
 			foreach ( GlobalGroupsHelper::getGlobalGroups( $user ) as $globalGroup ) {
 				$tags[] = Html::element( 'span', [
 					'class' => "discourse-profile-group discourse-profile-globalgroup discourse-profile-globalgroup-$globalGroup"
-				], $out->msg( "$globalGroup" )->text() );
+				], $out->msg( "group-$globalGroup" )->text() );
 			}
 		}
 
